@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { FileText, LayoutList, Sparkles, Stethoscope } from 'lucide-react'
+import { Baby, FileText, LayoutList, Sparkles, Stethoscope } from 'lucide-react'
 import type { EstruturaClinica, TipoDocumento } from '@residencia-med/ai/clinico'
 import { EvolucoesViewer, type EvolucaoItem } from './evolucoes-viewer'
 import { DocumentosPanel } from './documentos-panel'
@@ -9,8 +9,9 @@ import { SecoesViewer } from './secoes-viewer'
 import { RevisaoIA } from './revisao-ia'
 import { ExameFisicoEditor } from './exame-fisico-editor'
 import { AssistenteChatCaso } from '@/components/assistente-consulta'
+import { PediatriaPainel } from './pediatria-painel'
 
-type Aba = 'prontuario' | 'secoes' | 'documentos' | 'assistente'
+type Aba = 'prontuario' | 'secoes' | 'documentos' | 'assistente' | 'pediatria'
 
 interface ConsultaConteudoProps {
   consultaId: string
@@ -71,6 +72,14 @@ export function ConsultaConteudo({
           <Sparkles className="h-4 w-4" />
           Assistente
         </button>
+        <button
+          type="button"
+          onClick={() => setAba('pediatria')}
+          className={aba === 'pediatria' ? ESTILO_ATIVO : ESTILO_INATIVO}
+        >
+          <Baby className="h-4 w-4" />
+          Pediatria
+        </button>
       </nav>
 
       {aba === 'prontuario' ? (
@@ -93,6 +102,8 @@ export function ConsultaConteudo({
         <SecoesViewer estrutura={estrutura} />
       ) : aba === 'assistente' ? (
         <AssistenteChatCaso consultaId={consultaId} />
+      ) : aba === 'pediatria' ? (
+        <PediatriaPainel consultaId={consultaId} />
       ) : (
         <DocumentosPanel consultaId={consultaId} disponiveis={documentosDisponiveis} />
       )}
