@@ -85,3 +85,43 @@ export {
   type ParteConduta,
   type EntradaParteAnalise,
 } from './analisar-consulta'
+export { calcularDosePediatrica, type EntradaCalculoDose } from './pediatria/calculo-dose'
+export {
+  avaliarUrgenciaPediatrica,
+  extrairTemperaturaC,
+  idadeEmDias,
+  type ResultadoUrgencia,
+} from './pediatria/urgencia'
+export {
+  consultarBularioAnvisa,
+  linksFontesOficiais,
+  FONTES_OFICIAIS_PEDIATRICAS,
+  type ResultadoBulario,
+  type ApresentacaoBulario,
+} from './pediatria/fontes'
+export {
+  extrairDadosPediatricos,
+  prepararFontesPediatricas,
+  gerarCondutaPediatrica,
+  gerarOrientacoesResponsaveis,
+  PediatriaInvalidaError,
+  VERSAO_PROMPT_PEDIATRIA,
+  type FontesPediatricas,
+  type EntradaConduta,
+  type ResultadoConduta,
+  type EntradaOrientacoes,
+} from './pediatria/conduta'
+export {
+  dadosPediatricosSchema,
+  condutaPediatricaSchema,
+  esquemaPosologicoSchema,
+  apresentacaoSchema,
+  type DadosPediatricos,
+  type OrigensDados,
+  type OrigemDado,
+  type CondutaPediatrica,
+  type TratamentoSugerido,
+  type EsquemaPosologico,
+  type ApresentacaoMedicamento,
+  type ResultadoCalculoDose,
+} from './pediatria/tipos'
