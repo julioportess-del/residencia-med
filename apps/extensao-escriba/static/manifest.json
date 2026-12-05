@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Escriba Health — Scribe no seu prontuário",
-  "version": "0.2.0",
-  "description": "Grave a consulta de dentro do Feegow — e teleconsultas direto do WhatsApp Web/Meet, capturando os dois lados da chamada sem configurar nada. Prontuário por IA com revisão médica.",
+  "version": "0.3.0",
+  "description": "Grave a consulta de dentro do Feegow e do Cuidados+ (Amil/Conexa) — e teleconsultas direto do WhatsApp Web/Meet, capturando os dois lados da chamada sem configurar nada. Prontuário por IA com revisão médica.",
   "permissions": ["offscreen", "storage", "tabCapture"],
   "host_permissions": ["https://escriba-escriba.vercel.app/*"],
   "background": {
@@ -13,6 +13,8 @@
     {
       "matches": [
         "https://app.feegow.com/*",
+        "https://cuidadosmais.amil.com.br/*",
+        "https://*.conexasaude.com.br/*",
         "https://web.whatsapp.com/*",
         "https://meet.google.com/*"
       ],

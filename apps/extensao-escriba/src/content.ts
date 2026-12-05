@@ -2,7 +2,8 @@ import { FEEGOW, TIPOS_ATENDIMENTO } from './config'
 import type { EstadoExtensao, MensagemParaBg, Resposta, ResultadoConsulta } from './tipos'
 
 /**
- * Widget flutuante do Escriba dentro do Feegow (app.feegow.com).
+ * Widget flutuante do Escriba dentro das plataformas de prontuário
+ * (Feegow, Cuidados+ Amil/Conexa) e dos sites de chamada.
  * Shadow DOM para isolar estilos. Princípio: o médico não deve sentir que
  * está usando dois sistemas — grava, revisa e copia sem sair do prontuário.
  * A gravação em si vive no offscreen document (sobrevive a reload).
@@ -104,8 +105,15 @@ async function inserirNoProntuario(texto: string): Promise<boolean> {
   return true
 }
 
-/** Site de chamada (teleconsulta): WhatsApp Web / Google Meet. */
-const EH_SITE_CHAMADA = /web\.whatsapp\.com|meet\.google\.com/.test(location.host)
+/**
+ * Site de chamada (teleconsulta): WhatsApp Web / Google Meet, e as plataformas
+ * de PA virtual onde a videochamada roda na própria aba (Cuidados+/Conexa).
+ * Nestes cases o áudio da aba é mixado ao microfone; se a aba não tiver som,
+ * o resultado é só o microfone — sem prejuízo.
+ */
+const EH_SITE_CHAMADA = /web\.whatsapp\.com|meet\.google\.com|cuidadosmais\.amil\.com\.br|conexasaude\.com\.br/.test(
+  location.host,
+)
 
 function detectarNomePaciente(): string {
   for (const seletor of FEEGOW.seletoresNomePaciente) {
@@ -377,7 +385,7 @@ function renderPronto(card: HTMLElement): void {
 
   const addSecao = (titulo: string, texto: string) => {
     const botaoInserir = h('button', { className: 'copiar', texto: '→ Inserir' })
-    botaoInserir.title = 'Clique no campo da evolução no Feegow e depois aqui'
+    botaoInserir.title = 'Clique no campo do prontuário na plataforma e depois aqui'
     botaoInserir.onclick = async () => {
       const inseriu = await inserirNoProntuario(texto)
       botaoInserir.textContent = inseriu ? '✓ Inserido' : 'Copiado — clique no campo e cole'
