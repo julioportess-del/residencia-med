@@ -111,9 +111,10 @@ async function inserirNoProntuario(texto: string): Promise<boolean> {
  * Nestes cases o áudio da aba é mixado ao microfone; se a aba não tiver som,
  * o resultado é só o microfone — sem prejuízo.
  */
-const EH_SITE_CHAMADA = /web\.whatsapp\.com|meet\.google\.com|cuidadosmais\.amil\.com\.br|conexasaude\.com\.br/.test(
-  location.host,
-)
+const EH_SITE_CHAMADA =
+  /web\.whatsapp\.com|meet\.google\.com|cuidadosmais\.amil\.com\.br|conexasaude\.com\.br/.test(
+    location.host,
+  )
 
 function detectarNomePaciente(): string {
   for (const seletor of FEEGOW.seletoresNomePaciente) {
