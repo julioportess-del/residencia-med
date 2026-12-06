@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Check, Copy } from 'lucide-react'
 
 /**
  * Transcrição da consulta com RASTREABILIDADE: ao clicar em "Ver origem"
@@ -35,8 +36,19 @@ function janelas(texto: string): string[] {
 
 export function TranscricaoViewer({ texto }: { texto: string }) {
   const [aberto, setAberto] = useState(false)
+  const [copiado, setCopiado] = useState(false)
   const [trechoDestacado, setTrechoDestacado] = useState<string | null>(null)
   const preRef = useRef<HTMLDivElement>(null)
+
+  async function copiarTranscricao() {
+    try {
+      await navigator.clipboard.writeText(texto)
+      setCopiado(true)
+      setTimeout(() => setCopiado(false), 2000)
+    } catch {
+      // Clipboard indisponível: o texto segue visível para cópia manual.
+    }
+  }
 
   useEffect(() => {
     function aoLocalizar(e: Event) {
@@ -68,8 +80,36 @@ export function TranscricaoViewer({ texto }: { texto: string }) {
 
   return (
     <details open={aberto} onToggle={(e) => setAberto((e.target as HTMLDetailsElement).open)}>
-      <summary className="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">
-        Ver transcrição da consulta ({texto.length.toLocaleString('pt-BR')} caracteres)
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <span
+          aria-hidden="true"
+          className={`text-[10px] transition-transform ${aberto ? 'rotate-90' : ''}`}
+        >
+          ▶
+        </span>
+        <span>Ver transcrição da consulta ({texto.length.toLocaleString('pt-BR')} caracteres)</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            void copiarTranscricao()
+          }}
+          className="ml-auto inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          aria-label="Copiar transcrição na íntegra"
+        >
+          {copiado ? (
+            <>
+              <Check className="h-3.5 w-3.5 text-emerald-600" />
+              Copiado
+            </>
+          ) : (
+            <>
+              <Copy className="h-3.5 w-3.5" />
+              Copiar
+            </>
+          )}
+        </button>
       </summary>
       {trechoDestacado ? (
         <p className="mt-2 text-xs text-muted-foreground">
