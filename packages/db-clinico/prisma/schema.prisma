@@ -141,6 +141,7 @@ model Transcricao {
   consultaId String    @unique
   consulta   Consulta  @relation(fields: [consultaId], references: [id], onDelete: Cascade)
   texto      String
+  dialogo    Json? // turnos MEDICO x PACIENTE separados por IA (aproximado); texto segue sendo a fonte fiel
   expiraEm   DateTime? // null = manter ate exclusao manual
   criadoEm   DateTime  @default(now())
 

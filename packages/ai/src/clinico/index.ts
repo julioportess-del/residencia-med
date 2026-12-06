@@ -48,6 +48,16 @@ export {
   type ApontamentoRevisao,
 } from './revisar-consulta'
 export {
+  organizarDialogo,
+  montarTextoDialogo,
+  coberturaDialogo,
+  dialogoOrganizadoSchema,
+  DialogoInvalidoError,
+  VERSAO_PROMPT_DIALOGO,
+  type DialogoOrganizado,
+  type TurnoDialogo,
+} from './dialogo'
+export {
   buscarEvidencias,
   formatarEvidenciasParaPrompt,
   type Evidencia,

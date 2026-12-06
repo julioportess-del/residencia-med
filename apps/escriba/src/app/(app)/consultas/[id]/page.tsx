@@ -137,7 +137,7 @@ export default async function ConsultaDetalhePage({ params }: { params: Promise<
         <Card>
           <CardContent className="pt-6">
             {/* Conferência do que foi captado + rastreabilidade achado→trecho */}
-            <TranscricaoViewer texto={consulta.transcricao.texto} />
+            <TranscricaoViewer texto={consulta.transcricao.texto} consultaId={consulta.id} />
           </CardContent>
         </Card>
       ) : null}
