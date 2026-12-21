@@ -59,10 +59,31 @@ export async function POST(req: Request, { params }: Contexto) {
       // Trecho sem fala (silêncio) — devolve vazio, não é erro fatal.
       return NextResponse.json({ ok: true, texto: '' })
     }
-    const mensagem =
-      erro instanceof Error && erro.name === 'IAIndisponivelError'
-        ? erro.message
-        : 'Falha ao transcrever um trecho. Tente novamente.'
-    return erroJson(mensagem, 500)
+    if (erro instanceof Error && erro.name === 'IAIndisponivelError') {
+      return erroJson(erro.message, 500)
+    }
+    // Erro da API da OpenAI: dizer a CAUSA ao médico em vez de mensagem
+    // genérica — chave revogada e crédito esgotado têm conserto diferente.
+    const statusOpenAI = (erro as { status?: unknown }).status
+    if (statusOpenAI === 401) {
+      return erroJson(
+        'Transcrição indisponível: a chave da OpenAI foi recusada (inválida ou revogada). Atualize OPENAI_API_KEY nas variáveis da Vercel.',
+        502,
+      )
+    }
+    if (statusOpenAI === 429) {
+      return erroJson(
+        'Transcrição indisponível: limite ou créditos da OpenAI esgotados. Confira o billing em platform.openai.com.',
+        502,
+      )
+    }
+    if (statusOpenAI === 404) {
+      return erroJson(
+        'Transcrição indisponível: modelo de transcrição não encontrado. Confira OPENAI_TRANSCRIBE_MODEL nas variáveis da Vercel.',
+        502,
+      )
+    }
+    const nome = erro instanceof Error ? erro.name : 'Erro'
+    return erroJson(`Falha ao transcrever um trecho (${nome}). Tente novamente.`, 500)
   }
 }
