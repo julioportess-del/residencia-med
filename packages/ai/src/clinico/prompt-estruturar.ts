@@ -6,7 +6,7 @@
  *
  * Versao usada como parte da chave de cache. Bump quando mudar o prompt.
  */
-export const VERSAO_PROMPT_ESTRUTURAR = '2026-11-20.1'
+export const VERSAO_PROMPT_ESTRUTURAR = '2026-12-22.1'
 
 export const SYSTEM_ESTRUTURAR = `Voce e um assistente de documentacao clinica para um medico de atencao primaria (UBS) no Brasil. Recebe a transcricao crua e literal do audio de uma consulta e produz um rascunho de evolucao estruturada.
 
@@ -77,7 +77,12 @@ ESTRUTURA DO JSON:
 
 export function montarMensagemUsuario(
   transcricao: string,
-  contexto?: { tipoConsulta?: string; especialidade?: string; instrucoesMedico?: string },
+  contexto?: {
+    tipoConsulta?: string
+    especialidade?: string
+    instrucoesMedico?: string
+    contextoPaciente?: string
+  },
 ): string {
   const partes: string[] = []
   if (contexto?.especialidade) {
@@ -85,6 +90,11 @@ export function montarMensagemUsuario(
   }
   if (contexto?.tipoConsulta) {
     partes.push(`Tipo de consulta informado pelo medico: ${contexto.tipoConsulta}`)
+  }
+  if (contexto?.contextoPaciente?.trim()) {
+    partes.push(
+      `Contexto clinico previo do paciente, escrito pelo medico ANTES da consulta (medicacoes, exames, prontuario anterior). Use para completar antecedentes/medicacoes/exames; NAO e fala da consulta e nao substitui o que foi dito:\n${contexto.contextoPaciente.trim()}`,
+    )
   }
   if (contexto?.instrucoesMedico?.trim()) {
     partes.push(

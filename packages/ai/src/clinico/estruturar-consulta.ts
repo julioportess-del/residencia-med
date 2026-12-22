@@ -68,6 +68,8 @@ export interface ContextoEstruturacao {
   tipoConsulta?: string
   especialidade?: string
   instrucoesMedico?: string
+  /** Contexto clínico prévio digitado pelo médico antes da consulta. */
+  contextoPaciente?: string
 }
 
 export async function estruturarConsulta(
@@ -86,6 +88,7 @@ export async function estruturarConsulta(
       tipoConsulta: contexto?.tipoConsulta ?? null,
       especialidade: contexto?.especialidade ?? null,
       instrucoesMedico: contexto?.instrucoesMedico ?? null,
+      contextoPaciente: contexto?.contextoPaciente ?? null,
     },
     modelo: MODELO_ESTRUTURAR,
     versaoPrompt: VERSAO_PROMPT_ESTRUTURAR,

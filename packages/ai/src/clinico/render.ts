@@ -143,6 +143,75 @@ export function renderizarEvolucoes(e: EstruturaClinica): EvolucoesRenderizadas 
   }
 }
 
+export interface OpcoesNotaAtendimento {
+  /**
+   * Linhas de prescrição CALCULADAS e confirmadas pelo médico na aba
+   * Pediatria (motor determinístico). Quando presentes, substituem as
+   * prescrições extraídas da fala — a dose auditável vence a dose ditada.
+   */
+  prescricaoPediatrica?: string[]
+}
+
+/**
+ * Nota de Atendimento — documento ÚNICO, pronto para copiar e colar no
+ * prontuário do sistema que o médico usa (UBS, Amil, Feegow etc.).
+ * Reúne anamnese, exame, hipótese diagnóstica, conduta, prescrição e
+ * orientações em seções rotuladas; seções sem conteúdo são omitidas
+ * (exceto EXAME FISICO, obrigatório por regra do produto).
+ */
+export function renderizarNotaAtendimento(
+  e: EstruturaClinica,
+  opcoes?: OpcoesNotaAtendimento,
+): string {
+  const s = e.subjetivo
+  const o = e.objetivo
+  const a = e.avaliacao
+  const p = e.plano
+
+  const bloco = (titulo: string, corpo?: string | null): string | null => {
+    const v = corpo?.trim()
+    return v ? `${titulo}\n${v}` : null
+  }
+  const blocoLista = (titulo: string, itens?: string[]): string | null =>
+    itens?.length ? `${titulo}\n${lista(itens)}` : null
+
+  const prescricaoPed = opcoes?.prescricaoPediatrica?.filter((l) => l.trim())
+  const prescricao = prescricaoPed?.length
+    ? `PRESCRICAO (doses calculadas e confirmadas na aba Pediatria)\n${lista(prescricaoPed)}`
+    : blocoLista('PRESCRICAO', p.prescricoes)
+
+  const hd = [
+    a.hipotesesDiagnosticas?.length ? lista(a.hipotesesDiagnosticas) : null,
+    a.cidSugerido?.length
+      ? `CID sugerido (revisar):\n${a.cidSugerido.map((c) => `- ${c.codigo} — ${c.descricao}`).join('\n')}`
+      : null,
+    a.raciocinioClinico?.trim() ? `Raciocinio: ${a.raciocinioClinico.trim()}` : null,
+  ].filter((x): x is string => x !== null)
+
+  const secoes = [
+    bloco('QUEIXA PRINCIPAL', s.queixaPrincipal),
+    bloco('HISTORIA DA DOENCA ATUAL', s.historiaDoencaAtual),
+    blocoLista('ANTECEDENTES PESSOAIS', s.antecedentesPessoais),
+    blocoLista('ANTECEDENTES FAMILIARES', s.antecedentesFamiliares),
+    blocoLista('MEDICACOES EM USO', s.medicacoesEmUso),
+    blocoLista('ALERGIAS', s.alergias),
+    blocoLista('HABITOS DE VIDA', s.habitosVida),
+    bloco('SINAIS VITAIS', o.sinaisVitais),
+    secaoExameFisico(e),
+    blocoLista('EXAMES COMPLEMENTARES (trazidos/relatados)', o.examesComplementares),
+    hd.length ? `HIPOTESE DIAGNOSTICA\n${hd.join('\n')}` : null,
+    bloco('CONDUTA', p.conduta),
+    prescricao,
+    blocoLista('EXAMES SOLICITADOS', p.examesSolicitados),
+    blocoLista('ORIENTACOES', p.orientacoes),
+    blocoLista('ENCAMINHAMENTOS', p.encaminhamentos),
+    bloco('RETORNO', p.retorno),
+    blocoLista('SINAIS DE ALERTA', p.sinaisDeAlerta),
+  ].filter((x): x is string => x !== null)
+
+  return secoes.join('\n\n').trim()
+}
+
 export function renderizarModelo(e: EstruturaClinica, modelo: ModeloEvolucaoTexto): string {
   if (modelo === 'CORRIDA') return renderizarCorrida(e)
   if (modelo === 'UBS') return renderizarUbs(e)

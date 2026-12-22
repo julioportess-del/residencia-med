@@ -90,10 +90,17 @@ export async function POST(req: Request, { params }: Contexto) {
     ]
       .filter(Boolean)
       .join('\n\n')
+    // Contexto clínico prévio digitado pelo médico. Em try/catch: a coluna
+    // pode não existir antes da migração (scripts/migration-contexto-paciente.sql).
+    const contextoPaciente = await prismaClinico.consulta
+      .findUnique({ where: { id: consulta.id }, select: { contextoPaciente: true } })
+      .then((c) => c?.contextoPaciente?.trim() || undefined)
+      .catch(() => undefined)
     const estrutura = await estruturarConsulta(transcricao, {
       tipoConsulta: consulta.tipoConsulta,
       especialidade: modelo?.especialidade || pref.especialidade || undefined,
       instrucoesMedico: instrucoes || undefined,
+      contextoPaciente,
     })
     const evolucoes = renderizarEvolucoes(estrutura)
     const dados = estrutura as object

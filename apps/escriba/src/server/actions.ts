@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { prismaClinico } from '@residencia-med/db-clinico'
 import {
+  ajustarInstrucoesModelo,
+  AjusteModeloInvalidoError,
   estruturaClinicaSchema,
   renderizarDocumento,
   renderizarModelo,
@@ -59,7 +61,14 @@ export async function criarConsulta(entrada: NovaConsultaInput): Promise<Resulta
     return { ok: false, erro: analise.error.issues[0]?.message ?? 'Dados inválidos.' }
   }
 
-  const { pacienteIniciais, tipoConsulta, tipoAtendimento, pacienteId, modeloId } = analise.data
+  const {
+    pacienteIniciais,
+    tipoConsulta,
+    tipoAtendimento,
+    pacienteId,
+    modeloId,
+    contextoPaciente,
+  } = analise.data
 
   // Vínculo opcional a um paciente cadastrado — valida posse (multi-tenant).
   let vinculoId: string | null = null
@@ -89,20 +98,29 @@ export async function criarConsulta(entrada: NovaConsultaInput): Promise<Resulta
     vinculoModeloId = modelo.id
   }
 
-  const consulta = await prismaClinico.consulta.create({
-    data: {
-      usuarioAuthId: user.id,
-      pacienteIniciais: iniciais,
-      pacienteId: vinculoId,
-      modeloId: vinculoModeloId,
-      tipoConsulta,
-      tipoAtendimento,
-      status: 'GRAVANDO',
-      consentimentoConfirmado: true,
-      consentimentoEm: new Date(),
-    },
-    select: { id: true },
-  })
+  const dadosBase = {
+    usuarioAuthId: user.id,
+    pacienteIniciais: iniciais,
+    pacienteId: vinculoId,
+    modeloId: vinculoModeloId,
+    tipoConsulta,
+    tipoAtendimento,
+    status: 'GRAVANDO' as const,
+    consentimentoConfirmado: true,
+    consentimentoEm: new Date(),
+  }
+  const contextoLimpo = limpo(contextoPaciente)
+  // Deploy-safety: antes da migração (coluna contextoPaciente), o create com o
+  // campo falharia — tenta com, cai para sem. Remover o fallback após aplicar
+  // scripts/migration-contexto-paciente.sql em prod.
+  const consulta = contextoLimpo
+    ? await prismaClinico.consulta
+        .create({
+          data: { ...dadosBase, contextoPaciente: contextoLimpo },
+          select: { id: true },
+        })
+        .catch(() => prismaClinico.consulta.create({ data: dadosBase, select: { id: true } }))
+    : await prismaClinico.consulta.create({ data: dadosBase, select: { id: true } })
 
   // Contabiliza o uso do modelo.
   if (vinculoModeloId) {
@@ -270,6 +288,34 @@ export async function atualizarModelo(id: string, entrada: ModeloInput): Promise
   revalidatePath(`/modelos/${id}`)
   revalidatePath('/modelos')
   return { ok: true }
+}
+
+/**
+ * Ajusta as instruções de um modelo por IA (preview — nada é salvo aqui;
+ * o médico revisa o texto no formulário e salva se concordar).
+ */
+export async function ajustarModeloComIA(
+  instrucoesAtuais: string,
+  pedido: string,
+): Promise<{ ok: true; instrucoes: string } | { ok: false; erro: string }> {
+  await exigirUsuario()
+  const pedidoLimpo = pedido.trim()
+  if (!pedidoLimpo) return { ok: false, erro: 'Descreva o ajuste desejado.' }
+  if (pedidoLimpo.length > 1000) return { ok: false, erro: 'Pedido muito longo (máx. 1.000).' }
+  try {
+    const instrucoes = await ajustarInstrucoesModelo({
+      instrucoesAtuais,
+      pedido: pedidoLimpo,
+    })
+    return { ok: true, instrucoes: instrucoes.slice(0, 2000) }
+  } catch (erro: unknown) {
+    console.error(
+      '[ajustar-modelo] falha:',
+      erro instanceof Error ? `${erro.name}: ${erro.message}` : String(erro),
+    )
+    if (erro instanceof AjusteModeloInvalidoError) return { ok: false, erro: erro.message }
+    return { ok: false, erro: 'Falha ao ajustar com IA. Tente novamente.' }
+  }
 }
 
 /** Exclui (soft-delete) um modelo PRÓPRIO. */

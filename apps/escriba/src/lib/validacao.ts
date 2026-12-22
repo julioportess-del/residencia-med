@@ -51,6 +51,13 @@ export const novaConsultaSchema = z.object({
   pacienteId: z.string().trim().min(1).optional(),
   // Modelo de documento aplicado (guia a IA).
   modeloId: z.string().trim().min(1).optional(),
+  // Contexto clínico prévio (medicações, exames, prontuário anterior) —
+  // alimenta a IA na estruturação. Opcional.
+  contextoPaciente: z
+    .string()
+    .trim()
+    .max(4000, 'Contexto muito longo (máx. 4.000 caracteres).')
+    .optional(),
 })
 
 export type NovaConsultaInput = z.infer<typeof novaConsultaSchema>

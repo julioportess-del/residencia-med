@@ -1,8 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { Baby, FileText, LayoutList, Sparkles, Stethoscope } from 'lucide-react'
+import { Baby, ClipboardCheck, FileText, LayoutList, Sparkles, Stethoscope } from 'lucide-react'
 import type { EstruturaClinica, TipoDocumento } from '@residencia-med/ai/clinico'
+import { NotaAtendimento } from './nota-atendimento'
 import { EvolucoesViewer, type EvolucaoItem } from './evolucoes-viewer'
 import { DocumentosPanel } from './documentos-panel'
 import { SecoesViewer } from './secoes-viewer'
@@ -11,7 +12,7 @@ import { ExameFisicoEditor } from './exame-fisico-editor'
 import { AssistenteChatCaso } from '@/components/assistente-consulta'
 import { PediatriaPainel } from './pediatria-painel'
 
-type Aba = 'prontuario' | 'secoes' | 'documentos' | 'assistente' | 'pediatria'
+type Aba = 'nota' | 'prontuario' | 'secoes' | 'documentos' | 'assistente' | 'pediatria'
 
 interface ConsultaConteudoProps {
   consultaId: string
@@ -33,11 +34,21 @@ export function ConsultaConteudo({
   documentosDisponiveis,
   estrutura,
 }: ConsultaConteudoProps) {
-  const [aba, setAba] = useState<Aba>('prontuario')
+  const [aba, setAba] = useState<Aba>(estrutura ? 'nota' : 'prontuario')
 
   return (
     <div className="space-y-5">
       <nav className="flex flex-wrap gap-x-4 gap-y-1 border-b border-border">
+        {estrutura ? (
+          <button
+            type="button"
+            onClick={() => setAba('nota')}
+            className={aba === 'nota' ? ESTILO_ATIVO : ESTILO_INATIVO}
+          >
+            <ClipboardCheck className="h-4 w-4" />
+            Nota de atendimento
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={() => setAba('prontuario')}
@@ -82,7 +93,9 @@ export function ConsultaConteudo({
         </button>
       </nav>
 
-      {aba === 'prontuario' ? (
+      {aba === 'nota' && estrutura ? (
+        <NotaAtendimento consultaId={consultaId} estrutura={estrutura} />
+      ) : aba === 'prontuario' ? (
         <>
           <EvolucoesViewer consultaId={consultaId} evolucoes={evolucoes} revisado={revisado} />
           {estrutura ? (

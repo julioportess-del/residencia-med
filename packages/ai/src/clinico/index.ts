@@ -11,7 +11,9 @@ export {
   renderizarSoap,
   renderizarCorrida,
   renderizarUbs,
+  renderizarNotaAtendimento,
   type EvolucoesRenderizadas,
+  type OpcoesNotaAtendimento,
 } from './render'
 export {
   estruturaClinicaSchema,
@@ -28,6 +30,11 @@ export {
   type OpcoesAtestado,
 } from './documentos'
 export { VERSAO_PROMPT_ESTRUTURAR } from './prompt-estruturar'
+export {
+  ajustarInstrucoesModelo,
+  AjusteModeloInvalidoError,
+  type AjustarModeloInput,
+} from './ajustar-modelo'
 export {
   assistenteClinico,
   AssistenteEntradaInvalidaError,

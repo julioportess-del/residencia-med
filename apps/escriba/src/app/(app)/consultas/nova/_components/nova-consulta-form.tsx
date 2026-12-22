@@ -54,6 +54,7 @@ export function NovaConsultaForm({
   // a partir do conteúdo da consulta (serve a qualquer especialidade).
   const [atendimento, setAtendimento] = useState<TipoAtendimentoValor>('OUTRO')
   const [consentimento, setConsentimento] = useState(false)
+  const [contextoPaciente, setContextoPaciente] = useState('')
   const [erro, setErro] = useState<string | null>(null)
 
   // Retorno inteligente: resumo da última consulta do paciente vinculado.
@@ -100,6 +101,7 @@ export function NovaConsultaForm({
       consentimentoConfirmado: consentimento,
       ...(usandoPaciente ? { pacienteId } : {}),
       ...(modeloId ? { modeloId } : {}),
+      ...(contextoPaciente.trim() ? { contextoPaciente } : {}),
     })
     if (!analise.success) {
       setErro(analise.error.issues[0]?.message ?? 'Verifique os campos.')
@@ -253,6 +255,19 @@ export function NovaConsultaForm({
           </p>
         </div>
       ) : null}
+
+      <div className="space-y-1.5">
+        <Label htmlFor="contexto-paciente">Contexto do paciente (opcional)</Label>
+        <textarea
+          id="contexto-paciente"
+          value={contextoPaciente}
+          onChange={(e) => setContextoPaciente(e.target.value)}
+          rows={3}
+          maxLength={4000}
+          placeholder="Medicações em uso, exames recentes, resumo do prontuário anterior… A IA usa isso para montar um documento mais completo."
+          className="w-full resize-y rounded-lg border border-input bg-background p-3 text-sm leading-relaxed placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      </div>
 
       <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input bg-muted/40 p-3.5">
         <input

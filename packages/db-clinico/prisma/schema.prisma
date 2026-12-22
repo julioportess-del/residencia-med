@@ -119,6 +119,10 @@ model Consulta {
   consentimentoConfirmado Boolean   @default(false)
   consentimentoEm         DateTime?
 
+  // Contexto clinico previo digitado pelo medico ANTES da consulta
+  // (medicacoes, exames, prontuario anterior) — alimenta a IA na estruturacao.
+  contextoPaciente String?
+
   transcricao Transcricao?
   evolucoes   Evolucao[]
   anexos      Anexo[]

@@ -12,6 +12,7 @@ import type {
   ResultadoBulario,
 } from '@residencia-med/ai/clinico'
 import { Button } from '@residencia-med/ui'
+import { chaveReceitaPediatrica, EVENTO_RECEITA_PEDIATRICA } from './nota-atendimento'
 
 /**
  * Painel Pediatria — fluxo: extrair dados → revisão médica (origem
@@ -231,6 +232,18 @@ export function PediatriaPainel({ consultaId }: PediatriaPainelProps) {
       .map((l, n) => `${n + 1}. ${textoLinha(l)}\n   Fonte: ${l.fonteLabel}`)
       .join('\n\n')}`
     await navigator.clipboard.writeText(texto)
+    // Publica as linhas calculadas para a aba "Nota de atendimento" incluir
+    // a prescrição auditável no documento único (sessionStorage: nunca persiste
+    // no servidor; morre com a aba — LGPD).
+    try {
+      sessionStorage.setItem(
+        chaveReceitaPediatrica(consultaId),
+        JSON.stringify(linhasAprovadas.map(textoLinha)),
+      )
+      window.dispatchEvent(new Event(EVENTO_RECEITA_PEDIATRICA))
+    } catch {
+      // sessionStorage indisponível (modo restrito) — a nota segue sem a receita.
+    }
     await api({ etapa: 'exportar' }, 'exportar')
     setCopiadoReceita(true)
     setTimeout(() => setCopiadoReceita(false), 2500)

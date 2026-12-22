@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Alert } from '@/components/ui/alert'
-import { criarModelo, atualizarModelo } from '@/server/actions'
+import { criarModelo, atualizarModelo, ajustarModeloComIA } from '@/server/actions'
 import { modeloSchema, TIPO_DOC_MODELO_VALORES, MODELO_EVOLUCAO_VALORES } from '@/lib/validacao'
 import { TIPO_DOC_MODELO_LABEL, MODELO_EVOLUCAO_LABEL } from '@/lib/rotulos'
 
@@ -37,6 +37,22 @@ export function ModeloForm({ modeloId, inicial }: ModeloFormProps) {
   const [d, setD] = useState<ModeloInicial>(inicial ?? VAZIO)
   const [erro, setErro] = useState<string | null>(null)
   const [pendente, iniciar] = useTransition()
+  const [pedidoIA, setPedidoIA] = useState('')
+  const [erroIA, setErroIA] = useState<string | null>(null)
+  const [ajustado, setAjustado] = useState(false)
+  const [ajustando, iniciarAjuste] = useTransition()
+
+  function ajustarComIA() {
+    setErroIA(null)
+    setAjustado(false)
+    iniciarAjuste(async () => {
+      const res = await ajustarModeloComIA(d.instrucoes, pedidoIA)
+      if (!res.ok) return setErroIA(res.erro)
+      setD((atual) => ({ ...atual, instrucoes: res.instrucoes }))
+      setAjustado(true)
+      setPedidoIA('')
+    })
+  }
 
   function campo<K extends keyof ModeloInicial>(k: K, v: ModeloInicial[K]) {
     setD((atual) => ({ ...atual, [k]: v }))
@@ -145,6 +161,41 @@ export function ModeloForm({ modeloId, inicial }: ModeloFormProps) {
         <span className="block text-right text-xs text-muted-foreground">
           {d.instrucoes.length}/2000
         </span>
+      </div>
+
+      <div className="space-y-1.5 rounded-lg border border-dashed border-border p-3.5">
+        <Label htmlFor="pedido-ia">Ajustar com IA</Label>
+        <span className="block text-xs text-muted-foreground">
+          Descreva a mudança e a IA reescreve as instruções acima — você revisa antes de salvar.
+        </span>
+        <div className="flex flex-wrap gap-2">
+          <Input
+            id="pedido-ia"
+            value={pedidoIA}
+            onChange={(e) => {
+              setPedidoIA(e.target.value)
+              setAjustado(false)
+            }}
+            maxLength={1000}
+            placeholder="ex.: transforme o plano em lista numerada e inclua sinais de alerta"
+            className="min-w-0 flex-1"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            onClick={ajustarComIA}
+            loading={ajustando}
+            disabled={!pedidoIA.trim() || ajustando}
+          >
+            Ajustar
+          </Button>
+        </div>
+        {erroIA ? <Alert variant="destructive">{erroIA}</Alert> : null}
+        {ajustado ? (
+          <p className="text-xs font-medium text-success">
+            Instruções atualizadas acima — revise e salve para aplicar.
+          </p>
+        ) : null}
       </div>
 
       {erro ? <Alert variant="destructive">{erro}</Alert> : null}
