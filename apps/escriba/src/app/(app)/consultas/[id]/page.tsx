@@ -31,7 +31,13 @@ export default async function ConsultaDetalhePage({ params }: { params: Promise<
   const [consulta, anexosConsulta] = await Promise.all([
     prismaClinico.consulta.findFirst({
       where: { id, usuarioAuthId: user.id, excluidoEm: null },
-      include: {
+      // select explícito (não include): deploy-safe quando o client conhece
+      // coluna que ainda não migrou no banco.
+      select: {
+        id: true,
+        status: true,
+        pacienteIniciais: true,
+        tipoConsulta: true,
         evolucoes: {
           select: {
             id: true,

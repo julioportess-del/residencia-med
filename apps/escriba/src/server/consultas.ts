@@ -5,7 +5,14 @@ export async function listarConsultas(usuarioAuthId: string) {
   return prismaClinico.consulta.findMany({
     where: { usuarioAuthId, excluidoEm: null },
     orderBy: { criadoEm: 'desc' },
-    include: {
+    // select explícito (não include): deploy-safe quando o client conhece
+    // coluna que ainda não migrou no banco.
+    select: {
+      id: true,
+      pacienteIniciais: true,
+      tipoConsulta: true,
+      status: true,
+      criadoEm: true,
       evolucoes: { select: { revisadoPeloMedico: true }, take: 1, orderBy: { criadoEm: 'desc' } },
     },
   })

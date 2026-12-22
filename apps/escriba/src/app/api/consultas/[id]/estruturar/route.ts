@@ -66,6 +66,7 @@ export async function POST(req: Request, { params }: Contexto) {
     await prismaClinico.consulta.update({
       where: { id: consulta.id },
       data: { status: 'ESTRUTURANDO' },
+      select: { id: true },
     })
 
     // Guarda a transcrição (texto, não áudio) e gera a estrutura.
@@ -136,6 +137,7 @@ export async function POST(req: Request, { params }: Contexto) {
         status: 'RASCUNHO',
         ...(estrutura.focoClinico ? { tipoConsulta: estrutura.focoClinico } : {}),
       },
+      select: { id: true },
     })
     await prismaClinico.logAcesso.create({
       data: { usuarioAuthId: user.id, acao: 'PROCESSAR_CONSULTA', consultaId: consulta.id },

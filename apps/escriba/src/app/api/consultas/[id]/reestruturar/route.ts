@@ -54,6 +54,7 @@ export async function POST(_req: Request, { params }: Contexto) {
     await prismaClinico.consulta.update({
       where: { id: consulta.id },
       data: { status: 'ESTRUTURANDO' },
+      select: { id: true },
     })
 
     const pref = await obterPreferencias(user.id)
@@ -107,6 +108,7 @@ export async function POST(_req: Request, { params }: Contexto) {
         status: 'RASCUNHO',
         ...(estrutura.focoClinico ? { tipoConsulta: estrutura.focoClinico } : {}),
       },
+      select: { id: true },
     })
     await prismaClinico.logAcesso.create({
       data: { usuarioAuthId: user.id, acao: 'PROCESSAR_CONSULTA', consultaId: consulta.id },
