@@ -6,6 +6,9 @@ import { usuarioDaRequisicao } from '@/lib/auth-extensao'
 export const dynamic = 'force-dynamic'
 // Cada chunk é curto (~90 s de áudio) → transcrição rápida, dentro do limite Hobby.
 export const maxDuration = 60
+// iad1: desde dez/2026 a OpenAI recusa conexões vindas de gru1 ("Connection
+// error." em todo chunk). Só esta rota roda nos EUA; o resto do app fica em gru1.
+export const preferredRegion = 'iad1'
 
 const TAMANHO_MAXIMO_BYTES = 25 * 1024 * 1024
 
@@ -51,9 +54,11 @@ export async function POST(req: Request, { params }: Contexto) {
     const texto = await transcreverAudio(bytes, arquivo.name || 'chunk.wav')
     return NextResponse.json({ ok: true, texto })
   } catch (erro: unknown) {
+    const causa = erro instanceof Error && erro.cause instanceof Error ? erro.cause.message : ''
     console.error(
       '[transcrever-chunk] falha:',
       erro instanceof Error ? `${erro.name}: ${erro.message}` : String(erro),
+      causa ? `| causa: ${causa}` : '',
     )
     if (erro instanceof TranscricaoVaziaError) {
       // Trecho sem fala (silêncio) — devolve vazio, não é erro fatal.
