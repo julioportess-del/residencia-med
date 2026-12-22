@@ -6,9 +6,6 @@ import { usuarioDaRequisicao } from '@/lib/auth-extensao'
 export const dynamic = 'force-dynamic'
 // Cada chunk é curto (~90 s de áudio) → transcrição rápida, dentro do limite Hobby.
 export const maxDuration = 60
-// iad1: desde dez/2026 a OpenAI recusa conexões vindas de gru1 ("Connection
-// error." em todo chunk). Só esta rota roda nos EUA; o resto do app fica em gru1.
-export const preferredRegion = 'iad1'
 
 const TAMANHO_MAXIMO_BYTES = 25 * 1024 * 1024
 

@@ -20,7 +20,7 @@
     "@residencia-med/db": "workspace:*",
     "@residencia-med/types": "workspace:*",
     "ioredis": "^5.4.1",
-    "openai": "^4.73.0",
+    "openai": "^7.80.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {
